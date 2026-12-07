@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(titulo, contenido)">
+<head th:replace="~{fragments/header :: header(${titulo})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container flex-grow-1">
+        <main th:replace="${contenido}"></main>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

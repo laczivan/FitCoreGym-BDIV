@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Inicio - Fit Core Gym</title>
+</head>
+<body>
+<main>
+    <section class="p-5 mb-4 bg-white rounded-3 shadow-sm border">
+        <div class="container-fluid py-2">
+            <h1 class="display-6 fw-bold">
+                <i class="fa-solid fa-dumbbell text-warning me-2"></i>Bienvenido a Fit Core Gym
+            </h1>
+            <p class="col-md-10 fs-5 text-muted mt-3">
+                Panel centralizado para administrar planes de membresía, vigencia de socios,
+                rutinas de entrenamiento personalizadas y reportes financieros sobre MongoDB.
+            </p>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa-solid fa-id-card text-primary me-2"></i>Planes</h5>
+                    <p class="card-text text-muted small">Catálogo de membresías, tarifas, duración en días y beneficios.</p>
+                    <a th:href="@{/planes}" class="btn btn-outline-primary btn-sm">Ir a Planes</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa-solid fa-users text-success me-2"></i>Socios</h5>
+                    <p class="card-text text-muted small">Registro de clientes, control de vigencia e historial de pagos.</p>
+                    <a th:href="@{/socios}" class="btn btn-outline-success btn-sm">Ir a Socios</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa-solid fa-person-running text-warning me-2"></i>Rutinas</h5>
+                    <p class="card-text text-muted small">Entrenamientos por socio, dificultad y grupos musculares.</p>
+                    <a th:href="@{/rutinas}" class="btn btn-outline-warning btn-sm">Ir a Rutinas</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa-solid fa-chart-line text-danger me-2"></i>Reportes</h5>
+                    <p class="card-text text-muted small">Ingresos totales, promedios y socios activos por plan.</p>
+                    <a th:href="@{/reportes}" class="btn btn-outline-danger btn-sm">Ir a Reportes</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
