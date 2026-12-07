@@ -21,37 +21,46 @@
     <section class="row g-4">
         <div class="col-md-6 col-lg-3">
             <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fa-solid fa-id-card text-primary me-2"></i>Planes</h5>
-                    <p class="card-text text-muted small">Catálogo de membresías, tarifas, duración en días y beneficios.</p>
-                    <a th:href="@{/planes}" class="btn btn-outline-primary btn-sm">Ir a Planes</a>
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0"><i class="fa-solid fa-id-card text-primary me-2"></i>Planes</h5>
+                        <span class="badge bg-primary rounded-pill" th:text="${totalPlanes}">0</span>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">Catálogo de membresías, tarifas, duración en días y beneficios.</p>
+                    <a th:href="@{/planes}" class="btn btn-outline-primary btn-sm align-self-start">Ir a Planes</a>
                 </div>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
             <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fa-solid fa-users text-success me-2"></i>Socios</h5>
-                    <p class="card-text text-muted small">Registro de clientes, control de vigencia e historial de pagos.</p>
-                    <a th:href="@{/socios}" class="btn btn-outline-success btn-sm">Ir a Socios</a>
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0"><i class="fa-solid fa-users text-success me-2"></i>Socios</h5>
+                        <span class="badge bg-success rounded-pill" th:text="${totalSocios}">0</span>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">Registro de clientes, control de vigencia e historial de pagos.</p>
+                    <a th:href="@{/socios}" class="btn btn-outline-success btn-sm align-self-start">Ir a Socios</a>
                 </div>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
             <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fa-solid fa-person-running text-warning me-2"></i>Rutinas</h5>
-                    <p class="card-text text-muted small">Entrenamientos por socio, dificultad y grupos musculares.</p>
-                    <a th:href="@{/rutinas}" class="btn btn-outline-warning btn-sm">Ir a Rutinas</a>
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0"><i class="fa-solid fa-person-running text-warning me-2"></i>Rutinas</h5>
+                        <span class="badge bg-warning text-dark rounded-pill" th:text="${totalRutinas}">0</span>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">Entrenamientos por socio, dificultad y grupos musculares.</p>
+                    <a th:href="@{/rutinas}" class="btn btn-outline-warning btn-sm align-self-start">Ir a Rutinas</a>
                 </div>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
             <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fa-solid fa-chart-line text-danger me-2"></i>Reportes</h5>
-                    <p class="card-text text-muted small">Ingresos totales, promedios y socios activos por plan.</p>
-                    <a th:href="@{/reportes}" class="btn btn-outline-danger btn-sm">Ir a Reportes</a>
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title mb-2"><i class="fa-solid fa-chart-line text-danger me-2"></i>Reportes</h5>
+                    <p class="card-text text-muted small flex-grow-1">Ingresos totales, promedios y socios activos por plan.</p>
+                    <a th:href="@{/reportes}" class="btn btn-outline-danger btn-sm align-self-start">Ir a Reportes</a>
                 </div>
             </div>
         </div>

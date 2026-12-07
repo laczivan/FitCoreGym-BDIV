@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Catálogo de Socios - Fit Core Gym</title>
+</head>
+<body>
+<main>
+    <style>
+        .btn-accion {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+    </style>
+
+    <!-- Sección 1: Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Inicio</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Socios</li>
+        </ol>
+    </nav>
+
+    <!-- Sección 2: Encabezado y botón Nuevo Socio -->
+    <section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">
+                <i class="fa-solid fa-users text-success me-2"></i>Catálogo de Socios
+            </h2>
+            <p class="text-muted small mb-0">Control de clientes activos, vigencia de membresías y pagos</p>
+        </div>
+        <button type="button" id="nuevoSocioBtn" class="btn btn-success" onclick="abrirModalNuevo()">
+            <i class="fa-solid fa-user-plus me-1"></i>Nuevo Socio
+        </button>
+    </section>
+
+    <!-- Barra superior de control de paginación -->
+    <section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <span class="text-muted small"
+              th:text="'Mostrando ' + ${paginaSocios.numberOfElements} + ' de ' + ${paginaSocios.totalElements} + ' socios activos'">
+            Mostrando 0 de 0 socios activos
+        </span>
+
+        <form method="get" th:action="@{/socios}" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="page" value="0">
+            <label for="selectSize" class="form-label small text-muted mb-0">Registros por página:</label>
+            <select id="selectSize" name="size" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                <option value="5" th:selected="${size == 5}">5</option>
+                <option value="10" th:selected="${size == 10}">10</option>
+                <option value="20" th:selected="${size == 20}">20</option>
+            </select>
+        </form>
+    </section>
+
+    <!-- Sección 3: Tabla de Socios -->
+    <section class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table id="socios" class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Nombre</th>
+                            <th>Contacto</th>
+                            <th>Plan Actual</th>
+                            <th>Vencimiento</th>
+                            <th>Vigencia</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${paginaSocios.empty}">
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No hay socios activos registrados en el sistema.
+                            </td>
+                        </tr>
+                        <tr th:each="socio : ${paginaSocios.content}"
+                            th:with="estado=${socio.estadoVigencia()}">
+                            <td class="fw-bold font-monospace text-primary" th:text="${socio.matricula}">FCG-000</td>
+                            <td class="fw-semibold" th:text="${socio.nombre}">Nombre Socio</td>
+                            <td>
+                                <div class="small" th:text="${socio.correo}">correo@ejemplo.com</div>
+                                <div class="text-muted small">
+                                    <i class="fa-solid fa-phone fa-xs me-1"></i>
+                                    <span th:text="${socio.telefono}">0000000000</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-semibold"
+                                      th:text="${socio.membresiaActual != null ? socio.membresiaActual.nombrePlan : 'Sin plan'}">
+                                    Plan
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${socio.membresiaActual != null and socio.membresiaActual.fechaVencimiento != null}"
+                                      th:text="${#temporals.format(socio.membresiaActual.fechaVencimiento, 'dd/MM/yyyy')}">
+                                    01/01/2026
+                                </span>
+                                <span th:if="${socio.membresiaActual == null or socio.membresiaActual.fechaVencimiento == null}"
+                                      class="text-muted">-</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${estado == 'Vigente'} ? 'bg-success' : (${estado == 'Próxima a vencer'} ? 'bg-warning text-dark' : (${estado == 'Vencida'} ? 'bg-danger' : 'bg-secondary'))"
+                                      th:text="${estado}">
+                                    Vigente
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- Acción Ver (se completará en Fase 5) -->
+                                    <a th:href="@{/socios/ver/{id}(id=${socio.id})}"
+                                       class="btn btn-outline-info btn-accion"
+                                       title="Ver detalle y pagos">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <!-- Acción Modificar -->
+                                    <button type="button"
+                                            class="btn btn-outline-warning btn-accion"
+                                            title="Modificar socio"
+                                            th:data-id="${socio.id}"
+                                            onclick="abrirModalEditar(this.dataset.id)">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <!-- Acción Eliminar -->
+                                    <button type="button"
+                                            class="btn btn-outline-danger btn-accion"
+                                            title="Dar de baja socio"
+                                            th:data-id="${socio.id}"
+                                            th:data-nombre="${socio.nombre}"
+                                            onclick="confirmarEliminacion(this.dataset.id, this.dataset.nombre)">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección 4: Paginación Bootstrap -->
+    <nav th:if="${paginaSocios.totalPages > 0}" aria-label="Paginación de socios" class="mt-3">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item" th:classappend="${paginaSocios.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/socios(page=${paginaSocios.number - 1}, size=${size})}">
+                    Anterior
+                </a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, paginaSocios.totalPages - 1)}"
+                th:classappend="${i == paginaSocios.number} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/socios(page=${i}, size=${size})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${paginaSocios.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/socios(page=${paginaSocios.number + 1}, size=${size})}">
+                    Siguiente
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Modal reutilizable para Nuevo / Modificar Socio -->
+    <div class="modal fade" id="modalSocio" tabindex="-1" aria-labelledby="modalSocioTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="formSocio" th:action="@{/socios/nuevo}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="modalSocioTitulo">Nuevo Socio</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="socioId" name="id">
+                        <input type="hidden" id="modoEdicion" name="modoEdicion" value="false">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-5">
+                                <label for="socioMatricula" class="form-label fw-semibold">Matrícula</label>
+                                <input type="text" class="form-control text-uppercase" id="socioMatricula"
+                                       name="matricula" placeholder="FCG-007" required>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="socioTelefono" class="form-label fw-semibold">Teléfono</label>
+                                <input type="tel" class="form-control" id="socioTelefono"
+                                       name="telefono" placeholder="4151001122" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="socioNombre" class="form-label fw-semibold">Nombre Completo</label>
+                            <input type="text" class="form-control" id="socioNombre"
+                                   name="nombre" placeholder="Ej. Fernanda Ríos Salazar" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="socioCorreo" class="form-label fw-semibold">Correo Electrónico</label>
+                            <input type="email" class="form-control" id="socioCorreo"
+                                   name="correo" placeholder="fernanda.rios@correo.com" required>
+                        </div>
+
+                        <!-- Bloque visible solo en alta de nuevo socio -->
+                        <div id="bloqueMembresiaInicial" class="border-top pt-3 mt-3">
+                            <h6 class="fw-bold text-success mb-2">
+                                <i class="fa-solid fa-id-card me-1"></i>Membresía Inicial
+                            </h6>
+                            <div class="mb-3">
+                                <label for="socioPlanId" class="form-label fw-semibold">Plan Contratado</label>
+                                <select class="form-select" id="socioPlanId" name="planId" required>
+                                    <option value="" selected disabled>Selecciona un plan activo...</option>
+                                    <option th:each="plan : ${planesActivos}"
+                                            th:value="${plan.id}"
+                                            th:text="${plan.nombre + ' - $' + #numbers.formatDecimal(plan.precio, 1, 'COMMA', 2, 'POINT') + ' (' + plan.duracionDias + ' días)'}">
+                                        Plan
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-1">
+                                <label for="socioMetodoPago" class="form-label fw-semibold">Método de Pago</label>
+                                <select class="form-select" id="socioMetodoPago" name="metodoPago">
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Tarjeta">Tarjeta</option>
+                                    <option value="Transferencia">Transferencia</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Aviso visible solo en modo edición -->
+                        <div id="avisoEdicionMembresia" class="alert alert-light border small mb-0 d-none">
+                            <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                            Membresía actual: <strong id="textoPlanActual">-</strong>.
+                            Para renovar o cambiar de plan, usa la vista de detalle del socio.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario oculto para Soft Delete -->
+    <form id="formEliminarSocio" method="post" class="d-none"></form>
+
+    <script th:inline="javascript">
+        const sociosBaseUrl = /*[[@{/socios}]]*/ '/socios';
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const mensajeExito = /*[[${mensajeExito}]]*/ null;
+            const mensajeError = /*[[${mensajeError}]]*/ null;
+
+            if (mensajeExito) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Operación exitosa',
+                    text: mensajeExito,
+                    confirmButtonText: 'Aceptar'
+                });
+            } else if (mensajeError) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Atención',
+                    text: mensajeError,
+                    confirmButtonText: 'Aceptar'
+                });
+            }
+        });
+
+        function abrirModalNuevo() {
+            const form = document.getElementById('formSocio');
+            form.reset();
+            form.action = sociosBaseUrl + '/nuevo';
+
+            document.getElementById('socioId').value = '';
+            document.getElementById('modoEdicion').value = 'false';
+            document.getElementById('modalSocioTitulo').textContent = 'Nuevo Socio';
+
+            const bloqueMembresia = document.getElementById('bloqueMembresiaInicial');
+            const selectPlan = document.getElementById('socioPlanId');
+            bloqueMembresia.classList.remove('d-none');
+            selectPlan.setAttribute('required', 'required');
+
+            document.getElementById('avisoEdicionMembresia').classList.add('d-none');
+
+            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSocio'));
+            modal.show();
+        }
+
+        async function abrirModalEditar(id) {
+            try {
+                const respuesta = await fetch(sociosBaseUrl + '/modificar/' + id);
+                if (!respuesta.ok) {
+                    throw new Error('No se pudo cargar la información del socio.');
+                }
+                const socio = await respuesta.json();
+
+                const form = document.getElementById('formSocio');
+                form.action = sociosBaseUrl + '/modificar';
+
+                document.getElementById('socioId').value = socio.id;
+                document.getElementById('modoEdicion').value = 'true';
+                document.getElementById('socioMatricula').value = socio.matricula || '';
+                document.getElementById('socioNombre').value = socio.nombre || '';
+                document.getElementById('socioCorreo').value = socio.correo || '';
+                document.getElementById('socioTelefono').value = socio.telefono || '';
+
+                const bloqueMembresia = document.getElementById('bloqueMembresiaInicial');
+                const selectPlan = document.getElementById('socioPlanId');
+                bloqueMembresia.classList.add('d-none');
+                selectPlan.removeAttribute('required');
+
+                const avisoMembresia = document.getElementById('avisoEdicionMembresia');
+                const textoPlan = document.getElementById('textoPlanActual');
+                textoPlan.textContent = (socio.membresiaActual && socio.membresiaActual.nombrePlan)
+                    ? socio.membresiaActual.nombrePlan
+                    : 'Sin plan activo';
+                avisoMembresia.classList.remove('d-none');
+
+                document.getElementById('modalSocioTitulo').textContent = 'Modificar Socio';
+
+                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSocio'));
+                modal.show();
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: error.message,
+                    confirmButtonText: 'Aceptar'
+                });
+            }
+        }
+
+        function confirmarEliminacion(id, nombre) {
+            Swal.fire({
+                title: 'Dar de baja socio',
+                text: '¿Estás seguro de dar de baja al socio: ' + nombre + '?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, dar de baja',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const formEliminar = document.getElementById('formEliminarSocio');
+                    formEliminar.action = sociosBaseUrl + '/eliminar/' + id;
+                    formEliminar.submit();
+                }
+            });
+        }
+    </script>
+</main>
+</body>
+</html>
